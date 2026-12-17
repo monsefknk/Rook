@@ -46,7 +46,8 @@ enum Tools {
         let start = now()
         for test in suite {
             // The quick check stops where a position passes about a million nodes; --deep goes to the last published depth.
-            let depth = deep ? test.counts.count : (test.counts.firstIndex { $0 > 1_000_000 }.map { $0 + 1 } ?? test.counts.count)
+            var depth = test.counts.count
+            if !deep, let big = test.counts.firstIndex(where: { $0 > 1_000_000 }) { depth = big + 1 }
             var pos = try Position(fen: test.fen)
             let t = now()
             let nodes = pos.perft(depth)
@@ -54,8 +55,11 @@ enum Tools {
             let ok = nodes == test.counts[depth - 1]
             if !ok { failures += 1 }
             let name = test.name.padding(toLength: 22, withPad: " ", startingAt: 0)
-            Out.say("\(ok ? "✓" : "✗") \(name) depth \(depth)  \(String(nodes).leftPad(11))" + (ok ? "" : "  expected \(test.counts[depth - 1])")
-                + "  \(Out.seconds(ms(since: t)))")
+            let mark = ok ? "✓" : "✗"
+            var text = "\(mark) \(name) depth \(depth)  \(String(nodes).leftPad(11))"
+            if !ok { text += "  expected \(test.counts[depth - 1])" }
+            text += "  \(Out.seconds(ms(since: t)))"
+            Out.say(text)
         }
         let elapsed = max(1, ms(since: start))
         Out.say()
@@ -104,13 +108,16 @@ enum Tools {
         Out.say("depth  eval      nodes   time    best line")
         let result = Engine().search(pos, limits: limits) { r in
             let score = pos.side == .white ? r.score : r.score.negated
-            Out.say("\(String(r.depth).leftPad(5))  \(score.description.padding(toLength: 6, withPad: " ", startingAt: 0))  "
-                + "\(Out.count(r.nodes).leftPad(7))  \(Out.seconds(r.milliseconds).leftPad(6))   \(pos.line(r.pv))")
+            let eval = score.description.padding(toLength: 6, withPad: " ", startingAt: 0)
+            let columns = [String(r.depth).leftPad(5), eval, Out.count(r.nodes).leftPad(7), Out.seconds(r.milliseconds).leftPad(6)]
+            Out.say(columns.joined(separator: "  ") + "   " + pos.line(r.pv))
         }
         if let m = result.move {
             let score = result.report.map { pos.side == .white ? $0.score : $0.score.negated }
             Out.say()
-            Out.say("Best move: \(pos.san(m))" + (score.map { "  (\($0), from White's side)" } ?? ""))
+            var text = "Best move: \(pos.san(m))"
+            if let score { text += "  (\(score), from White's side)" }
+            Out.say(text)
         }
         return 0
     }

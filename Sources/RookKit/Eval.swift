@@ -28,14 +28,20 @@ public enum Eval {
                 if (3...4).contains(f) && (3...4).contains(r) { bonus += 12 }
                 if (2...5).contains(f) && (3...4).contains(r) { bonus += 4 }
                 if (3...4).contains(f) && r == 1 { bonus -= 10 }
-                return r == 0 || r == 7 ? 0 : bonus
+                if r == 0 || r == 7 { return 0 }
+                return bonus
             case 1: return c * 10 - 20 - (r == 0 ? 10 : 0)
             case 2: return c * 5 - 5 - (r == 0 ? 10 : 0)
-            case 3: return (r == 6 ? 15 : 0) + ((3...4).contains(f) && r == 0 ? 5 : 0)
+            case 3:
+                var bonus = 0
+                if r == 6 { bonus += 15 }
+                if r == 0 && (3...4).contains(f) { bonus += 5 }
+                return bonus
             case 4: return c * 3 - 5
             default:
                 if r == 0 { return [15, 25, 10, 0, 0, 5, 25, 15][f] }
-                return r == 1 ? -10 : -25 * min(r - 1, 3)
+                if r == 1 { return -10 }
+                return -25 * min(r - 1, 3)
             }
         }
     }
@@ -44,7 +50,9 @@ public enum Eval {
         (0..<64).map { sq -> Int in
             let r = sq >> 3, c = centrality(sq)
             switch kind {
-            case 0: return r == 0 || r == 7 ? 0 : (r - 1) * (r - 1) * 3
+            case 0:
+                if r == 0 || r == 7 { return 0 }
+                return (r - 1) * (r - 1) * 3
             case 1: return c * 8 - 12
             case 2, 4: return c * 5 - 8
             case 3: return 0
@@ -54,7 +62,12 @@ public enum Eval {
     }
 
     static let fileMask: [UInt64] = (0..<8).map { Tables.fileA << UInt64($0) }
-    static let adjacentFiles: [UInt64] = (0..<8).map { f in (f > 0 ? fileMask[f - 1] : 0) | (f < 7 ? fileMask[f + 1] : 0) }
+    static let adjacentFiles: [UInt64] = (0..<8).map { (f: Int) -> UInt64 in
+        var mask: UInt64 = 0
+        if f > 0 { mask |= fileMask[f - 1] }
+        if f < 7 { mask |= fileMask[f + 1] }
+        return mask
+    }
 
     /// side * 64 + square: the squares ahead of a pawn on its own and neighbouring files.
     /// No enemy pawn there means the pawn is passed.

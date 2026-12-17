@@ -52,9 +52,14 @@ struct Play {
 
     func show() {
         let you = "You (\(human == .white ? "White" : "Black"))", rook = "Rook (\(human == .white ? "Black" : "White"))"
-        let topIsWhite = flipped
-        var notes = [0: topIsWhite == (human == .white) ? you : rook, 7: topIsWhite == (human == .white) ? rook : you]
-        if pos.inCheck { notes[pos.side == .white ? (flipped ? 0 : 7) : (flipped ? 7 : 0)]! += "  · in check" }
+        // The top row is Black's side unless the board is flipped.
+        let whiteRow = flipped ? 0 : 7
+        let humanRow = human == .white ? whiteRow : 7 - whiteRow
+        var notes: [Int: String] = [humanRow: you, 7 - humanRow: rook]
+        if pos.inCheck {
+            let row = pos.side == .white ? whiteRow : 7 - whiteRow
+            notes[row, default: ""] += "  · in check"
+        }
         Out.say()
         Out.say(BoardView.render(pos, flipped: flipped, color: color, lastMove: lastMove, notes: notes))
         Out.say()

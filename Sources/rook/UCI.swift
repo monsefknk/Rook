@@ -139,13 +139,15 @@ final class UCI {
         let pos = position, engine = engine, infinite = limits.infinite
         queue.async { [limits] in
             let result = engine.search(pos, limits: limits, stop: stop) { r in
-                Out.say("info depth \(r.depth) seldepth \(r.seldepth) score \(r.score.uci) nodes \(r.nodes) nps \(r.nps) "
-                    + "hashfull \(r.hashfull) time \(r.milliseconds) pv \(r.pv.map(\.description).joined(separator: " "))")
+                let pv = r.pv.map(\.description).joined(separator: " ")
+                Out.say("info depth \(r.depth) seldepth \(r.seldepth) score \(r.score.uci) nodes \(r.nodes) nps \(r.nps) hashfull \(r.hashfull) time \(r.milliseconds) pv \(pv)")
             }
             // In infinite mode the answer waits for "stop", even when the search has nothing left to do.
             while infinite && !stop.isSet { Thread.sleep(forTimeInterval: 0.002) }
             if let move = result.move {
-                Out.say("bestmove \(move)" + (result.ponder.map { " ponder \($0)" } ?? ""))
+                var text = "bestmove \(move)"
+                if let ponder = result.ponder { text += " ponder \(ponder)" }
+                Out.say(text)
             } else {
                 Out.say("bestmove 0000")
             }

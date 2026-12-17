@@ -49,7 +49,8 @@ public struct Position: Sendable {
                     guard let kind = "pnbrqk".firstIndex(of: Character(c.lowercased())), file < 8 else {
                         throw FENError.invalid("unexpected “\(c)”")
                     }
-                    let piece = (c.isUppercase ? 0 : 6) + "pnbrqk".distance(from: "pnbrqk".startIndex, to: kind)
+                    var piece: Int = "pnbrqk".distance(from: "pnbrqk".startIndex, to: kind)
+                    if c.isLowercase { piece += 6 }
                     put(piece, (7 - i) * 8 + file)
                     file += 1
                 }

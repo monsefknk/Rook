@@ -5,14 +5,21 @@ final class EvalTests: XCTestCase {
     /// The same position with colours swapped and the board flipped must score the same for the side to move.
     static func mirrored(_ fen: String) -> String {
         let f = fen.split(separator: " ").map(String.init)
-        let board = f[0].split(separator: "/").reversed().map { rank in
-            String(rank.map { $0.isUppercase ? Character($0.lowercased()) : Character($0.uppercased()) })
-        }.joined(separator: "/")
+        let ranks: [String] = f[0].split(separator: "/").reversed().map { (rank: Substring) -> String in
+            String(rank.map { (c: Character) -> Character in c.isUppercase ? Character(c.lowercased()) : Character(c.uppercased()) })
+        }
+        let board = ranks.joined(separator: "/")
         let side = f[1] == "w" ? "b" : "w"
-        let castling = f[2] == "-" ? "-" : String(f[2].map { $0.isUppercase ? Character($0.lowercased()) : Character($0.uppercased()) })
-            .sorted { a, b in "KQkq".firstIndex(of: a)! < "KQkq".firstIndex(of: b)! }.map(String.init).joined()
+        var castling = "-"
+        if f[2] != "-" {
+            let swapped = f[2].map { (c: Character) -> Character in c.isUppercase ? Character(c.lowercased()) : Character(c.uppercased()) }
+            castling = String("KQkq".filter { swapped.contains($0) })
+        }
         var ep = f.count > 3 ? f[3] : "-"
-        if ep != "-" { ep = String(ep.prefix(1)) + (ep.hasSuffix("3") ? "6" : "3") }
+        if ep != "-" {
+            let rank = ep.hasSuffix("3") ? "6" : "3"
+            ep = String(ep.prefix(1)) + rank
+        }
         return ([board, side, castling, ep] + f.dropFirst(4)).joined(separator: " ")
     }
 

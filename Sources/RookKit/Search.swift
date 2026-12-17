@@ -380,7 +380,10 @@ struct SearchState {
                 // Late quiet moves are probably bad: look at them less deeply unless they surprise us.
                 var reduction = 0
                 if depth >= 3 && quiet && legal > 3 && !inCheck && !pos.inCheck && m != killer1 && m != killer2 {
-                    reduction = 1 + (legal > 8 ? 1 : 0) + (depth >= 8 ? 1 : 0) - (pvNode ? 1 : 0)
+                    reduction = 1
+                    if legal > 8 { reduction += 1 }
+                    if depth >= 8 { reduction += 1 }
+                    if pvNode { reduction -= 1 }
                     reduction = max(0, min(reduction, depth - 2))
                 }
                 score = -negamax(&pos, depth - 1 - reduction, -alpha - 1, -alpha, ply + 1, nullAllowed: true)

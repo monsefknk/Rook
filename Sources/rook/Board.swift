@@ -25,7 +25,12 @@ enum BoardView {
                 if color {
                     let light = (rank + file) % 2 == 1
                     let highlighted = lastMove.map { $0.from == sq || $0.to == sq } ?? false
-                    let background = highlighted ? (light ? 229 : 185) : (light ? 223 : 137)
+                    let background: Int
+                    if highlighted {
+                        background = light ? 229 : 185
+                    } else {
+                        background = light ? 223 : 137
+                    }
                     let glyph = piece.map { glyphs[$0.side]![$0.kind]! } ?? " "
                     cells.append("\u{1B}[48;5;\(background)m\u{1B}[38;5;16m \(glyph) ")
                 } else {
