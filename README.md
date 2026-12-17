@@ -27,7 +27,13 @@ That's Légal's trap: Black's last move, 4...g6, lets White take on e5. Rook fin
 
 ## Install
 
-**Download:** grab `rook-macos-universal.tar.gz` (Apple silicon and Intel) or `rook-linux-x86_64.tar.gz` from the [latest release](https://github.com/monsefknk/Rook/releases/latest), then:
+With [Homebrew](https://brew.sh):
+
+```bash
+brew install monsefknk/tap/rook
+```
+
+**Or download:** grab `rook-macos-universal.tar.gz` (Apple silicon and Intel) or `rook-linux-x86_64.tar.gz` from the [latest release](https://github.com/monsefknk/Rook/releases/latest), then:
 
 ```bash
 tar -xzf rook-macos-universal.tar.gz
@@ -42,8 +48,6 @@ git clone https://github.com/monsefknk/Rook.git && cd Rook
 swift build -c release
 .build/release/rook play
 ```
-
-A Homebrew formula is on the roadmap.
 
 ## Usage
 
@@ -115,7 +119,6 @@ The README images are rendered from Rook's real output by `scripts/terminal-png.
 - Pondering, and more than one thread (Lazy SMP)
 - Opening book and endgame tablebases
 - Chess960
-- A Homebrew formula
 
 ## Known limitations
 
